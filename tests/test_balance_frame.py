@@ -12,6 +12,7 @@ import io
 import logging
 import pickle
 import unittest
+import warnings
 from typing import Any, Literal
 from unittest.mock import patch
 
@@ -5439,16 +5440,18 @@ class TestBlogV0_20_0SimDataHoldout(BalanceTestCase):
 # =====================================================================
 
 
-class TestBalanceFrameIdColumnWarning(BalanceTestCase):
-    """Cover lines 201-208: id_column property FutureWarning."""
+class TestBalanceFrameIdColumn(BalanceTestCase):
+    """Cover id_column property returning the column name."""
 
-    def test_id_column_raises_future_warning(self) -> None:
+    def test_id_column_returns_name(self) -> None:
         resp_sf = SampleFrame.from_frame(
             pd.DataFrame({"id": ["1", "2"], "x": [1.0, 2.0], "weight": [1.0, 1.0]})
         )
         bf = BalanceFrame(sample=resp_sf)
-        with self.assertWarns(FutureWarning):
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
             result = bf.id_column
+            self.assertEqual(len(w), 0)
         self.assertEqual(result, "id")
 
 
